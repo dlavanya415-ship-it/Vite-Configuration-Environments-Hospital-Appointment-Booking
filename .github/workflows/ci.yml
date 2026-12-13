@@ -1,0 +1,55 @@
+name: Hospital Appointment Portal CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, Test & Multi-Mode Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --ignore-scripts
+          else
+            npm install --ignore-scripts
+          fi
+
+      - name: TypeScript strict typecheck
+        run: npm run lint
+
+      - name: Run unit & edge-case tests
+        run: npm test
+
+      - name: Build development bundle
+        run: npm run build:dev
+
+      - name: Build staging bundle
+        run: npm run build:staging
+
+      - name: Build production bundle & verify output
+        run: |
+          npm run build:prod
+          test -f dist/index.html
+          ls -lh dist/assets/js/
+          if grep -rnE '(AIza[0-9A-Za-z_-]{16,}|sk-[0-9A-Za-z_-]{16,}|ghp_[0-9A-Za-z]{20,})' dist/; then
+            echo "Detected secret-like pattern in built bundle!"
+            exit 1
+          fi

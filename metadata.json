@@ -1,0 +1,6 @@
+{
+  "name": "Meridian General — Clinical Appointment Portal",
+  "description": "Production-hardened hospital appointment scheduling portal with strict clinical validation, slot conflict protection, and deterministic security controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
